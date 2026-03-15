@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FleischKost – Günstige Fleischgerichte</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      color: #8B0000;
+      text-align: center;
+    }
+    .rezept {
+      background: white;
+      border-radius: 5px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .rezept h2 {
+      margin-top: 0;
+      color: #8B0000;
+    }
+    .kosten {
+      color: #2E8B57;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+    .zutaten {
+      font-weight: bold;
+    }
+    .preis-hinweis {
+      font-size: 0.9em;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <h1>FleischKost – Günstige Fleischgerichte</h1>
+  <p>Hier findest du leckere Fleischrezepte mit Preisen pro Portion.</p>
+
+  <div id="rezepte"></div>
+
+  <h2>Einkaufsliste</h2>
+  <div id="einkaufsliste"></div>
+
+  <script>
+    // Rezepte-Datenbank (Name, Zutaten, Schritte, Zeit)
+    const rezepte = [
+      {
+        "name": "Schweinebauch mit Kartoffeln",
+        "zutaten": [
+          { "name": "Schweinebauch", "menge": 500, "einheit": "g", "preis_pro_kg": 4.99, "quelle": "Lidl" },
+          { "name": "Kartoffeln", "menge": 800, "einheit": "g", "preis_pro_kg": 1.49, "quelle": "Aldi" },
+          { "name": "Zwiebeln", "menge": 100, "einheit": "g", "preis_pro_kg": 0.99, "quelle": "Rewe" }
+        ],
+        "schritte": [
+          "Schweinebauch in Würfel schneiden.",
+          "Kartoffeln schälen und in Stücke schneiden.",
+          "Alles in einer Pfanne mit Öl anbraten, bis es goldbraun ist.",
+          "Mit Salz und Pfeffer würzen."
+        ],
+        "zeit": "45 Minuten"
+      },
+      {
+        "name": "Rührei mit Speck",
+        "zutaten": [
+          { "name": "Eier", "menge": 4, "einheit": "Stück", "preis_pro_kg": 1.99, "quelle": "Aldi" },
+          { "name": "Speck", "menge": 100, "einheit": "g", "preis_pro_kg": 6.99, "quelle": "Lidl" },
+          { "name": "Butter", "menge": 20, "einheit": "g", "preis_pro_kg": 5.99, "quelle": "Rewe" }
+        ],
+        "schritte": [
+          "Speck in kleine Würfel schneiden und in einer Pfanne anbraten.",
+          "Eier verquirlen und in die Pfanne geben.",
+          "Unter Rühren stocken lassen, bis das Rührei fertig ist."
+        ],
+        "zeit": "10 Minuten"
+      }
+    ];
+
+    // Rezepte auf der Website anzeigen
+    function zeigeRezepte() {
+      let html = "";
+      rezepte.forEach(rezept => {
+        let gesamtkosten = 0;
+        let zutatenHtml = "<ul>";
+        rezept.zutaten.forEach(zutat => {
+          const kosten = (zutat.menge / 1000) * zutat.preis_pro_kg;
+          gesamtkosten += kosten;
+          zutatenHtml += `<li>${zutat.menge} ${zutat.einheit} ${zutat.name} (${kosten.toFixed(2).replace('.', ',')} €, ${zutat.quelle})</li>`;
+        });
+        zutatenHtml += "</ul>";
+
+        html += `
+          <div class="rezept">
+            <h2>${rezept.name}</h2>
+            <p><strong>Zutaten:</strong></p>
+            ${zutatenHtml}
+            <p><strong>Gesamtkosten:</strong> <span class="kosten">${gesamtkosten.toFixed(2).replace('.', ',')} €</span></p>
+            <p><strong>Zubereitung (${rezept.zeit}):</strong></p>
+            <ol>
+              ${rezept.schritte.map(schritt => `<li>${schritt}</li>`).join('')}
+            </ol>
+          </div>
+        `;
+      });
+      document.getElementById('rezepte').innerHTML = html;
+    }
+
+    // Einkaufsliste generieren
+    function zeigeEinkaufsliste() {
+      let einkauf = {};
+      rezepte.forEach(rezept => {
+        rezept.zutaten.forEach(zutat => {
+          if (!einkauf[zutat.name]) {
+            einkauf[zutat.name] = {
+              menge: 0,
+              einheit: zutat.einheit,
+              preis_pro_kg: zutat.preis_pro_kg,
+              quelle: zutat.quelle
+            };
+          }
+          einkauf[zutat.name].menge += zutat.menge;
+        });
+      });
+
+      let html = "<ul>";
+      for (const [name, zutat] of Object.entries(einkauf)) {
+        const kosten = (zutat.menge / 1000) * zutat.preis_pro_kg;
+        html += `<li>${zutat.menge} ${zutat.einheit} ${name} (${kosten.toFixed(2).replace('.', ',')} €, ${zutat.quelle})</li>`;
+      }
+      const gesamtkosten = Object.values(einkauf).reduce((sum, zutat) => sum + (zutat.menge / 1000) * zutat.preis_pro_kg, 0);
+      html += `</ul><p><strong>Gesamtkosten: ${gesamtkosten.toFixed(2).replace('.', ',')} €</strong></p>`;
+      document.getElementById('einkaufsliste').innerHTML = html;
+    }
+
+    // Funktionen aufrufen
+    zeigeRezepte();
+    zeigeEinkaufsliste();
+  </script>
+</body>
+</html>
